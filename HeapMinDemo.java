@@ -1,83 +1,77 @@
-// Min Heap implementation using arrays
-class Heap{
-    int[] heap;
-    int capacity;
-    int size;
+import java.util.NoSuchElementException;
 
-    // Constructor
-    Heap(int capacity){
-        this.capacity = capacity;
-        heap = new int[capacity + 1];
-        size = 0;
-    }
-    // insertion
-    public void insert(int item){
-        if(size == capacity){
-            System.out.println("Heap is full");
-            return;
-        }
-        int i = ++size;
-        while(i > 1 && (item < heap[i / 2])){
-            heap[i] = heap[i / 2];
-            i = i / 2;
-        }
-        heap[i] = item;
-    }
-    // Delete Min
-    public int delMin(){
-        int min = heap[1];
-        heap[1] = heap[size];
-        size = size - 1;
-        adjust(1, size);
-        return min;
-    }
-    // adjust method
-    public void adjust(int i, int n){
-        int item = heap[1];
-        int j = 2 * i;
-        while(j <= n){
-            if(j < n && (heap[j] > heap[j + 1])){
-                j = j + 1;
+/** Demonstrates insertion and deletion in an array-backed min heap. */
+public class HeapMinDemo {
+    private static final class MinHeap {
+        private final int[] values;
+        private int size;
+
+        private MinHeap(int capacity) {
+            if (capacity < 1) {
+                throw new IllegalArgumentException("Heap capacity must be positive.");
             }
-            if(j < n && (item < heap[j])){
-                break;
+            values = new int[capacity];
+        }
+
+        private void insert(int value) {
+            if (size == values.length) {
+                throw new IllegalStateException("Heap is full.");
             }
-            heap[j / 2] = heap[j];
-            j = 2 * j;
+            int index = size++;
+            while (index > 0) {
+                int parent = (index - 1) / 2;
+                if (values[parent] <= value) {
+                    break;
+                }
+                values[index] = values[parent];
+                index = parent;
+            }
+            values[index] = value;
         }
-        heap[j / 2] = item;
 
+        private int removeMin() {
+            if (size == 0) {
+                throw new NoSuchElementException("Heap is empty.");
+            }
+            int minimum = values[0];
+            int last = values[--size];
+            if (size > 0) {
+                siftDown(0, last);
+            }
+            return minimum;
+        }
+
+        private void siftDown(int index, int value) {
+            while (2 * index + 1 < size) {
+                int child = 2 * index + 1;
+                if (child + 1 < size && values[child + 1] < values[child]) {
+                    child++;
+                }
+                if (value <= values[child]) {
+                    break;
+                }
+                values[index] = values[child];
+                index = child;
+            }
+            values[index] = value;
+        }
+
+        private void display() {
+            for (int i = 0; i < size; i++) {
+                System.out.print(values[i] + (i + 1 == size ? "" : " "));
+            }
+            System.out.println();
+        }
     }
-    // display
-    public void display(){
-        if(size == 0){
-            System.out.println("heap is empty");
-            return;
-        }
-        for(int i = 1; i <= size; i++){
-            System.out.print(heap[i] + " ");
-        }
-        System.out.println();
-    }
-}
-public class HeapMinDemo{
-    public static void main(String[] args){
-        Heap h = new Heap(6);
 
-        h.insert(50);
-        h.display();
-        h.insert(45);
-        h.display();
-        h.insert(90);
-        h.display();
-        h.insert(35);
-        h.display();
-        h.insert(80);
-        h.display();
-        h.insert(40);
-        h.display();
-
-        System.out.println("deleted min : " + h.delMin());
-        h.display();
+    public static void main(String[] args) {
+        MinHeap heap = new MinHeap(6);
+        int[] input = {50, 45, 90, 35, 80, 40};
+        for (int value : input) {
+            heap.insert(value);
+            heap.display();
+        }
+        System.out.println("Deleted minimum: " + heap.removeMin());
+        heap.display();
     }
 }
